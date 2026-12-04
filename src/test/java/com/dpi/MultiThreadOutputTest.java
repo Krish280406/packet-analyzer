@@ -54,9 +54,9 @@ public class MultiThreadOutputTest {
     }
 
     @Test
-    public void ipRuleDoesNothingInMultiThreadMode() throws Exception {
-        // KNOWN BUG: the worker packs IPs big-endian, so --block-ip never matches here.
+    public void ipRuleWorksInMultiThreadMode() throws Exception {
+        // Fixed: workers and RuleManager now use the same IP packing.
         int[] r = runEngine("ip", "192.168.1.50", 4);
-        assertEquals(77, r[0]);
+        assertEquals(72, r[0]);
     }
 }

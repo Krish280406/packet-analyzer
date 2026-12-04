@@ -11,9 +11,9 @@ import org.junit.Test;
 
 public class RulesAndTypesTest {
 
-    // 192.168.1.50 packed little-endian (what RuleManager and DPIEngine use)
+    // old (wrong) little-endian packing, kept to prove it no longer matches
     private static final long IP_LITTLE = 192L | (168L << 8) | (1L << 16) | (50L << 24);
-    // the same address packed big-endian (what FastPathThread uses)
+    // standard big-endian packing, used everywhere now
     private static final long IP_BIG = (192L << 24) | (168L << 16) | (1L << 8) | 50L;
 
     // ---------- RuleManager ----------
@@ -37,18 +37,18 @@ public class RulesAndTypesTest {
     }
 
     @Test
-    public void ipRuleMatchesLittleEndianValue() {
+    public void ipRuleMatchesBigEndianValue() {
         RuleManager rm = new RuleManager();
         rm.addRule("ip", "192.168.1.50");
-        assertTrue(rm.isBlocked(IP_LITTLE, AppType.UNKNOWN, ""));
+        assertTrue(rm.isBlocked(IP_BIG, AppType.UNKNOWN, ""));
     }
 
     @Test
-    public void ipRuleDoesNotMatchBigEndianValue() {
-        // KNOWN BUG: FastPathThread packs big-endian, so --block-ip never matches in multi-thread mode.
+    public void ipRuleDoesNotMatchLittleEndianValue() {
+        // Fixed: all classes pack IPs big-endian now, so the old little-endian value must not match.
         RuleManager rm = new RuleManager();
         rm.addRule("ip", "192.168.1.50");
-        assertFalse(rm.isBlocked(IP_BIG, AppType.UNKNOWN, ""));
+        assertFalse(rm.isBlocked(IP_LITTLE, AppType.UNKNOWN, ""));
     }
 
     @Test(expected = IllegalArgumentException.class)
