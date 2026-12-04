@@ -1,6 +1,7 @@
 package com.dpi.engine;
 
 import com.dpi.types.AppType;
+import com.dpi.util.IpUtils;
 import java.util.*;
 
 public class RuleManager {
@@ -42,11 +43,6 @@ public class RuleManager {
     }
 
     private long ipToLong(String ip) {
-        String[] parts = ip.split("\\.");
-        long result = 0;
-        for (int i = 0; i < 4; i++) {
-            result |= (Long.parseLong(parts[i]) << (i * 8));
-        }
-        return result;
+        return IpUtils.toLong(ip);
     }
 }

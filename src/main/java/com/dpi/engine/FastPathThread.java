@@ -5,6 +5,7 @@ import com.dpi.pcap.RawPacket;
 import com.dpi.parser.*;
 import com.dpi.extractor.*;
 import com.dpi.types.*;
+import com.dpi.util.IpUtils;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.BlockingQueue;
@@ -151,11 +152,6 @@ public class FastPathThread implements Runnable {
     }
 
     private long parseIP(String ip) {
-        String[] parts = ip.split("\\.");
-        long result = 0;
-        for (String part : parts) {
-            result = (result << 8) | (Long.parseLong(part) & 0xFF);
-        }
-        return result;
+        return IpUtils.toLong(ip);
     }
 }

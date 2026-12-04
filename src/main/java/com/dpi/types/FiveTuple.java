@@ -1,5 +1,6 @@
 package com.dpi.types;
 
+import com.dpi.util.IpUtils;
 import java.util.Objects;
 
 /**
@@ -74,10 +75,6 @@ public class FiveTuple {
     }
 
     private static String formatIp(long ip) {
-        return String.format("%d.%d.%d.%d",
-            (ip >> 0) & 0xFF,
-            (ip >> 8) & 0xFF,
-            (ip >> 16) & 0xFF,
-            (ip >> 24) & 0xFF);
+        return IpUtils.toDotted(ip);
     }
 }

@@ -4,6 +4,7 @@ import com.dpi.pcap.*;
 import com.dpi.parser.*;
 import com.dpi.extractor.*;
 import com.dpi.types.*;
+import com.dpi.util.IpUtils;
 import java.util.*;
 import java.util.concurrent.*;
 
@@ -160,12 +161,7 @@ public class DPIEngine {
     }
 
     private long parseIP(String ip) {
-        String[] parts = ip.split("\\.");
-        long result = 0;
-        for (int i = 0; i < 4; i++) {
-            result |= (Long.parseLong(parts[i]) << (i * 8));
-        }
-        return result;
+        return IpUtils.toLong(ip);
     }
 
     private String padValue(long value) {
