@@ -51,9 +51,9 @@ public class EngineOutputTest {
     }
 
     @Test
-    public void blockingYouTubeRemovesOnlyTheClientHello() throws Exception {
+    public void blockingYouTubeRemovesClientHelloAndDnsLookup() throws Exception {
         boolean[] found = new boolean[1];
-        assertEquals(76, runEngine("app", "YouTube", found));
+        assertEquals(75, runEngine("app", "YouTube", found));
         assertFalse(found[0]);
     }
 

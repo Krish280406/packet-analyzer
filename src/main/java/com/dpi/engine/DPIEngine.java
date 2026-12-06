@@ -123,14 +123,14 @@ public class DPIEngine {
             Optional<String> host = HTTPHostExtractor.extract(parsed.payloadData, 0, parsed.payloadLength);
             if (host.isPresent()) {
                 connection.setSni(host.get());
-                connection.setAppType(AppType.HTTPS);
+                connection.setAppType(AppType.HTTP);
                 connection.setState(ConnectionState.CLASSIFIED);
             }
         } else if (parsed.destPort == 53 && parsed.payloadLength > 5) {
             Optional<String> domain = DNSExtractor.extractQuery(parsed.payloadData, 0, parsed.payloadLength);
             if (domain.isPresent()) {
                 connection.setSni(domain.get());
-                connection.setAppType(AppType.DNS);
+                connection.setAppType(AppType.fromDnsName(domain.get()));
                 connection.setState(ConnectionState.CLASSIFIED);
             }
         }
