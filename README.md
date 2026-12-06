@@ -67,7 +67,7 @@ java -cp target/packet-analyzer-2.0.0.jar com.dpi.engine.MultiThreadedDPIEngine 
 
 ## Results I checked
 
-- Blocking YouTube drops 1 packet (the ClientHello). The SYN and ACK before it were already forwarded
+- Blocking YouTube drops 2 packets (the ClientHello and the DNS lookup for youtube.com)
 - Blocking facebook.com drops 2 (the ClientHello and the DNS lookup)
 - Blocking IP 192.168.1.50 drops 5 in single thread mode
 
@@ -75,11 +75,8 @@ java -cp target/packet-analyzer-2.0.0.jar com.dpi.engine.MultiThreadedDPIEngine 
 
 - The output pcap is written by both engines (multi-thread output order can differ from the input)
 - In multi-thread mode, packets of one flow can go to different workers, so blocked counts can depend on timing
-- HTTP flows are labelled HTTPS
-- DNS lookups are labelled DNS, not by the domain asked, so blocking an app does not block its DNS lookup
 - App detection uses substring matching, so pineapple.com is labelled Apple
 - Domain blocking uses substring matching, so facebook.com also blocks notfacebook.com
-- An unknown app name in --block-app crashes
 - A TLS ClientHello split over two packets is not detected
 Ecat > README.md << 'EOF'
 # Packet Analyzer (DPI Engine)
@@ -151,7 +148,7 @@ java -cp target/packet-analyzer-2.0.0.jar com.dpi.engine.MultiThreadedDPIEngine 
 
 ## Results I checked
 
-- Blocking YouTube drops 1 packet (the ClientHello). The SYN and ACK before it were already forwarded
+- Blocking YouTube drops 2 packets (the ClientHello and the DNS lookup for youtube.com)
 - Blocking facebook.com drops 2 (the ClientHello and the DNS lookup)
 - Blocking IP 192.168.1.50 drops 5 in single thread mode
 
@@ -159,9 +156,6 @@ java -cp target/packet-analyzer-2.0.0.jar com.dpi.engine.MultiThreadedDPIEngine 
 
 - The output pcap is written by both engines (multi-thread output order can differ from the input)
 - In multi-thread mode, packets of one flow can go to different workers, so blocked counts can depend on timing
-- HTTP flows are labelled HTTPS
-- DNS lookups are labelled DNS, not by the domain asked, so blocking an app does not block its DNS lookup
 - App detection uses substring matching, so pineapple.com is labelled Apple
 - Domain blocking uses substring matching, so facebook.com also blocks notfacebook.com
-- An unknown app name in --block-app crashes
 - A TLS ClientHello split over two packets is not detected
