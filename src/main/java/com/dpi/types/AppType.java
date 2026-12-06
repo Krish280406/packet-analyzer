@@ -39,6 +39,30 @@ public enum AppType {
         }
     }
 
+    // Used by --block-app: case-insensitive, accepts "Twitter/X"
+    public static AppType fromName(String name) {
+        if (name == null || name.trim().isEmpty()) {
+            throw new IllegalArgumentException("App name is missing");
+        }
+        String key = name.trim().toUpperCase(java.util.Locale.ROOT)
+                         .replace("/X", "").replace(" ", "");
+        for (AppType t : values()) {
+            if (t.name().equals(key)) return t;
+        }
+        StringBuilder valid = new StringBuilder();
+        for (AppType t : values()) {
+            if (valid.length() > 0) valid.append(", ");
+            valid.append(t.name().toLowerCase(java.util.Locale.ROOT));
+        }
+        throw new IllegalArgumentException("Unknown app '" + name + "'. Valid apps: " + valid);
+    }
+
+    // DNS lookups: use the app if the name matches one, otherwise plain DNS
+    public static AppType fromDnsName(String name) {
+        AppType t = fromSni(name);
+        return (t == HTTPS || t == UNKNOWN) ? DNS : t;
+    }
+
     public static AppType fromSni(String sni) {
         if (sni == null || sni.isEmpty()) return UNKNOWN;
         String lower = sni.toLowerCase();

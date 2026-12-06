@@ -22,13 +22,15 @@ public class RuleManager {
                 System.out.println("[Rules] Blocked IP: " + value);
                 break;
             case "app":
-                blockedApps.add(AppType.valueOf(value.toUpperCase()));
+                blockedApps.add(AppType.fromName(value));
                 System.out.println("[Rules] Blocked app: " + value);
                 break;
             case "domain":
                 blockedDomains.add(value.toLowerCase());
                 System.out.println("[Rules] Blocked domain: " + value);
                 break;
+            default:
+                throw new IllegalArgumentException("Unknown rule type: " + ruleType);
         }
     }
 

@@ -169,6 +169,15 @@ public class MultiThreadedDPIEngine {
     }
 
     public static void main(String[] args) {
+        try {
+            run(args);
+        } catch (IllegalArgumentException e) {
+            System.err.println("Error: " + e.getMessage());
+            System.exit(2);
+        }
+    }
+
+    private static void run(String[] args) {
         if (args.length < 2) {
             System.out.println("Usage: java MultiThreadedDPIEngine <input.pcap> <output.pcap> [--threads N] [--block-app APP] [--block-domain DOMAIN]");
             System.exit(1);

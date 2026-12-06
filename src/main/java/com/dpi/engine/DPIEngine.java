@@ -173,6 +173,15 @@ public class DPIEngine {
     }
 
     public static void main(String[] args) {
+        try {
+            run(args);
+        } catch (IllegalArgumentException e) {
+            System.err.println("Error: " + e.getMessage());
+            System.exit(2);
+        }
+    }
+
+    private static void run(String[] args) {
         if (args.length < 2) {
             System.out.println("Usage: java DPIEngine <input.pcap> <output.pcap> [--block-app APP] [--block-domain DOMAIN]");
             System.exit(1);

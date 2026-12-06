@@ -53,7 +53,7 @@ public class RulesAndTypesTest {
 
     @Test(expected = IllegalArgumentException.class)
     public void unknownAppNameThrows() {
-        // KNOWN BUG: an unknown app name crashes instead of printing a friendly message.
+        // Fixed: the error now lists the valid apps, and main prints it and exits.
         new RuleManager().addRule("app", "Twitch");
     }
 
