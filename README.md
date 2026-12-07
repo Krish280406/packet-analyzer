@@ -70,13 +70,12 @@ java -cp target/packet-analyzer-2.0.0.jar com.dpi.engine.MultiThreadedDPIEngine 
 - Blocking YouTube drops 2 packets (the ClientHello and the DNS lookup for youtube.com)
 - Blocking facebook.com drops 2 (the ClientHello and the DNS lookup)
 - Blocking IP 192.168.1.50 drops 5 in single thread mode
+- Blocking domain facebook.com blocks www.facebook.com but not notfacebook.com (suffix match)
 
 ## Known problems (things I plan to fix)
 
 - The output pcap is written by both engines (multi-thread output order can differ from the input)
 - In multi-thread mode, packets of one flow can go to different workers, so blocked counts can depend on timing
-- App detection uses substring matching, so pineapple.com is labelled Apple
-- Domain blocking uses substring matching, so facebook.com also blocks notfacebook.com
 - A TLS ClientHello split over two packets is not detected
 Ecat > README.md << 'EOF'
 # Packet Analyzer (DPI Engine)
@@ -151,11 +150,10 @@ java -cp target/packet-analyzer-2.0.0.jar com.dpi.engine.MultiThreadedDPIEngine 
 - Blocking YouTube drops 2 packets (the ClientHello and the DNS lookup for youtube.com)
 - Blocking facebook.com drops 2 (the ClientHello and the DNS lookup)
 - Blocking IP 192.168.1.50 drops 5 in single thread mode
+- Blocking domain facebook.com blocks www.facebook.com but not notfacebook.com (suffix match)
 
 ## Known problems (things I plan to fix)
 
 - The output pcap is written by both engines (multi-thread output order can differ from the input)
 - In multi-thread mode, packets of one flow can go to different workers, so blocked counts can depend on timing
-- App detection uses substring matching, so pineapple.com is labelled Apple
-- Domain blocking uses substring matching, so facebook.com also blocks notfacebook.com
 - A TLS ClientHello split over two packets is not detected
