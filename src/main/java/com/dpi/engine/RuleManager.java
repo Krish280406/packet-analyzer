@@ -1,6 +1,7 @@
 package com.dpi.engine;
 
 import com.dpi.types.AppType;
+import com.dpi.util.DomainUtils;
 import com.dpi.util.IpUtils;
 import java.util.*;
 
@@ -37,9 +38,8 @@ public class RuleManager {
     public boolean isBlocked(long srcIp, AppType appType, String sni) {
         if (blockedIPs.contains(srcIp)) return true;
         if (blockedApps.contains(appType)) return true;
-        String lowerSni = sni.toLowerCase();
         for (String domain : blockedDomains) {
-            if (lowerSni.contains(domain)) return true;
+            if (DomainUtils.matches(sni, domain)) return true;
         }
         return false;
     }

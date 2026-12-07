@@ -1,5 +1,7 @@
 package com.dpi.types;
 
+import com.dpi.util.DomainUtils;
+
 public enum AppType {
     UNKNOWN(0), HTTP(1), HTTPS(2), DNS(3), TLS(4), QUIC(5),
     GOOGLE(6), FACEBOOK(7), YOUTUBE(8), TWITTER(9), INSTAGRAM(10), NETFLIX(11),
@@ -63,28 +65,46 @@ public enum AppType {
         return (t == HTTPS || t == UNKNOWN) ? DNS : t;
     }
 
+    // First match wins, so specific names go before general ones
+    private static final java.util.LinkedHashMap<String, AppType> SUFFIX_RULES = buildSuffixRules();
+
+    private static java.util.LinkedHashMap<String, AppType> buildSuffixRules() {
+        java.util.LinkedHashMap<String, AppType> m = new java.util.LinkedHashMap<>();
+        addRules(m, YOUTUBE, "youtube.googleapis.com", "youtube.com", "youtu.be",
+                 "ytimg.com", "googlevideo.com", "youtube-nocookie.com");
+        addRules(m, FACEBOOK, "facebook.com", "fbcdn.net", "fb.com");
+        addRules(m, GOOGLE, "google.com", "googleapis.com", "gstatic.com",
+                 "googleusercontent.com", "gmail.com");
+        addRules(m, NETFLIX, "netflix.com", "nflxvideo.net", "nflximg.net");
+        addRules(m, AMAZON, "amazon.com", "amazon.in", "amazonaws.com", "media-amazon.com");
+        addRules(m, MICROSOFT, "microsoft.com", "microsoftonline.com", "outlook.com",
+                 "live.com", "office.com");
+        addRules(m, APPLE, "apple.com", "icloud.com", "mzstatic.com");
+        addRules(m, INSTAGRAM, "instagram.com", "cdninstagram.com");
+        addRules(m, TWITTER, "twitter.com", "x.com", "twimg.com", "t.co");
+        addRules(m, TELEGRAM, "telegram.org", "t.me");
+        addRules(m, TIKTOK, "tiktok.com", "tiktokcdn.com", "bytedance.com", "byteoversea.com");
+        addRules(m, SPOTIFY, "spotify.com", "scdn.co");
+        addRules(m, ZOOM, "zoom.us", "zoom.com");
+        addRules(m, DISCORD, "discord.com", "discordapp.com", "discord.gg");
+        addRules(m, GITHUB, "github.com", "githubusercontent.com", "github.io");
+        addRules(m, CLOUDFLARE, "cloudflare.com");
+        addRules(m, WHATSAPP, "whatsapp.com", "whatsapp.net");
+        return m;
+    }
+
+    private static void addRules(java.util.Map<String, AppType> m, AppType app, String... domains) {
+        for (String d : domains) {
+            m.put(d, app);
+        }
+    }
+
     public static AppType fromSni(String sni) {
-        if (sni == null || sni.isEmpty()) return UNKNOWN;
-        String lower = sni.toLowerCase();
-
-        if (lower.contains("youtube") || lower.contains("ytimg")) return YOUTUBE;
-        if (lower.contains("facebook") || lower.contains("fbcdn")) return FACEBOOK;
-        if (lower.contains("google") || lower.contains("googleapis")) return GOOGLE;
-        if (lower.contains("netflix")) return NETFLIX;
-        if (lower.contains("amazon") || lower.contains("amazonaws")) return AMAZON;
-        if (lower.contains("microsoft") || lower.contains("outlook")) return MICROSOFT;
-        if (lower.contains("apple") || lower.contains("icloud")) return APPLE;
-        if (lower.contains("instagram")) return INSTAGRAM;
-        if (lower.contains("twitter") || lower.contains("twimg")) return TWITTER;
-        if (lower.contains("telegram")) return TELEGRAM;
-        if (lower.contains("tiktok") || lower.contains("bytedance")) return TIKTOK;
-        if (lower.contains("spotify")) return SPOTIFY;
-        if (lower.contains("zoom")) return ZOOM;
-        if (lower.contains("discord")) return DISCORD;
-        if (lower.contains("github")) return GITHUB;
-        if (lower.contains("cloudflare")) return CLOUDFLARE;
-        if (lower.contains("whatsapp")) return WHATSAPP;
-
+        String name = DomainUtils.normalize(sni);
+        if (name.isEmpty()) return UNKNOWN;
+        for (java.util.Map.Entry<String, AppType> e : SUFFIX_RULES.entrySet()) {
+            if (DomainUtils.matches(name, e.getKey())) return e.getValue();
+        }
         return HTTPS;
     }
 }

@@ -27,12 +27,12 @@ public class RulesAndTypesTest {
     }
 
     @Test
-    public void domainRuleMatchesBySubstring() {
+    public void domainRuleMatchesNameAndSubdomainsOnly() {
         RuleManager rm = new RuleManager();
         rm.addRule("domain", "facebook.com");
         assertTrue(rm.isBlocked(0, AppType.FACEBOOK, "www.facebook.com"));
-        // KNOWN BUG: substring match also blocks look-alike names.
-        assertTrue(rm.isBlocked(0, AppType.HTTPS, "notfacebook.com"));
+        // Fixed: only the domain itself and its subdomains match.
+        assertFalse(rm.isBlocked(0, AppType.HTTPS, "notfacebook.com"));
         assertFalse(rm.isBlocked(0, AppType.GOOGLE, "www.google.com"));
     }
 
@@ -75,9 +75,9 @@ public class RulesAndTypesTest {
     }
 
     @Test
-    public void fromSniFalsePositive() {
-        // KNOWN BUG: substring matching labels pineapple.com as Apple.
-        assertEquals(AppType.APPLE, AppType.fromSni("pineapple.com"));
+    public void fromSniIgnoresLookAlikeNames() {
+        // Fixed: names must match a domain suffix, so pineapple.com is not Apple.
+        assertEquals(AppType.HTTPS, AppType.fromSni("pineapple.com"));
     }
 
     // ---------- FiveTuple ----------
