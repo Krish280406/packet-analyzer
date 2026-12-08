@@ -18,7 +18,7 @@ PcapReader -> PacketParser -> FiveTuple -> Connection (flow table)
 - Extractors pull the domain name out of the TLS ClientHello, HTTP request or DNS query
 - Each flow is tracked by its 5-tuple, so a flow only needs to be classified once
 - RuleManager decides if a packet is blocked (by source IP, app or domain)
-- Multi-thread mode: a load balancer hands packets round-robin to worker threads
+- Multi-thread mode: a load balancer hands packets to worker threads by a hash of the flow
   through blocking queues. A CountDownLatch tells the main thread when the workers finish
 
 ## Project structure
@@ -71,11 +71,11 @@ java -cp target/packet-analyzer-2.0.0.jar com.dpi.engine.MultiThreadedDPIEngine 
 - Blocking facebook.com drops 2 (the ClientHello and the DNS lookup)
 - Blocking IP 192.168.1.50 drops 5 in single thread mode
 - Blocking domain facebook.com blocks www.facebook.com but not notfacebook.com (suffix match)
+- Multi-thread mode gives the same drop counts as single thread mode on every run, because each flow stays on one worker
 
 ## Known problems (things I plan to fix)
 
 - The output pcap is written by both engines (multi-thread output order can differ from the input)
-- In multi-thread mode, packets of one flow can go to different workers, so blocked counts can depend on timing
 - A TLS ClientHello split over two packets is not detected
 Ecat > README.md << 'EOF'
 # Packet Analyzer (DPI Engine)
@@ -98,7 +98,7 @@ PcapReader -> PacketParser -> FiveTuple -> Connection (flow table)
 - Extractors pull the domain name out of the TLS ClientHello, HTTP request or DNS query
 - Each flow is tracked by its 5-tuple, so a flow only needs to be classified once
 - RuleManager decides if a packet is blocked (by source IP, app or domain)
-- Multi-thread mode: a load balancer hands packets round-robin to worker threads
+- Multi-thread mode: a load balancer hands packets to worker threads by a hash of the flow
   through blocking queues. A CountDownLatch tells the main thread when the workers finish
 
 ## Project structure
@@ -151,9 +151,9 @@ java -cp target/packet-analyzer-2.0.0.jar com.dpi.engine.MultiThreadedDPIEngine 
 - Blocking facebook.com drops 2 (the ClientHello and the DNS lookup)
 - Blocking IP 192.168.1.50 drops 5 in single thread mode
 - Blocking domain facebook.com blocks www.facebook.com but not notfacebook.com (suffix match)
+- Multi-thread mode gives the same drop counts as single thread mode on every run, because each flow stays on one worker
 
 ## Known problems (things I plan to fix)
 
 - The output pcap is written by both engines (multi-thread output order can differ from the input)
-- In multi-thread mode, packets of one flow can go to different workers, so blocked counts can depend on timing
 - A TLS ClientHello split over two packets is not detected
