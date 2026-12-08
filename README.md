@@ -157,3 +157,14 @@ java -cp target/packet-analyzer-2.0.0.jar com.dpi.engine.MultiThreadedDPIEngine 
 
 - The output pcap is written by both engines (multi-thread output order can differ from the input)
 - A TLS ClientHello split over two packets is not detected
+
+## Big capture and benchmark
+
+```
+python3 generate_big_pcap.py --flows 20000
+mvn -q clean compile
+python3 benchmark.py big_test.pcap --app YouTube
+```
+
+generate_big_pcap.py also prints how many packets each --block-app rule should drop,
+worked out without the Java code, so the engines can be checked against it.
