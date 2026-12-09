@@ -4,7 +4,6 @@ import com.dpi.parser.PacketParser;
 import com.dpi.parser.ParsedPacket;
 import com.dpi.pcap.RawPacket;
 import com.dpi.types.FiveTuple;
-import com.dpi.util.IpUtils;
 import java.util.concurrent.BlockingQueue;
 
 /**
@@ -30,8 +29,7 @@ public class LoadBalancerThread implements Runnable {
     private int pickWorker(RawPacket packet) {
         ParsedPacket parsed = new ParsedPacket();
         if (PacketParser.parse(packet, parsed) && parsed.hasIP) {
-            FiveTuple tuple = new FiveTuple(IpUtils.toLong(parsed.srcIp), IpUtils.toLong(parsed.destIp),
-                                            parsed.srcPort, parsed.destPort, parsed.protocol);
+            FiveTuple tuple = FlowClassifier.extractFiveTuple(parsed);
             return FlowAffinity.workerFor(tuple, numWorkers);
         }
         int worker = currentWorker;
