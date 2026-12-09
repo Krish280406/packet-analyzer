@@ -168,3 +168,14 @@ python3 benchmark.py big_test.pcap --app YouTube
 
 generate_big_pcap.py also prints how many packets each --block-app rule should drop,
 worked out without the Java code, so the engines can be checked against it.
+
+## Using the engines from code
+
+```java
+DPIEngine engine = new DPIEngine("test_dpi.pcap", "out.pcap");
+engine.addBlockRule("app", "YouTube");
+engine.process();
+System.out.println(engine.getStats().getDroppedPackets());   // 2
+```
+
+MultiThreadedDPIEngine has the same getStats() and getFlows().
