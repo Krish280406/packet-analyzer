@@ -164,6 +164,14 @@ public class MultiThreadedDPIEngine {
         return String.format("%-30d", value);
     }
 
+    public DPIStats getStats() {
+        return stats;
+    }
+
+    public Map<FiveTuple, Connection> getFlows() {
+        return Collections.unmodifiableMap(flows);
+    }
+
     public void addBlockRule(String type, String value) {
         ruleManager.addRule(type, value);
     }
