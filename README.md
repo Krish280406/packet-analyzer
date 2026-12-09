@@ -179,3 +179,14 @@ System.out.println(engine.getStats().getDroppedPackets());   // 2
 ```
 
 MultiThreadedDPIEngine has the same getStats() and getFlows().
+
+## How a flow gets its label
+
+FlowClassifier is the one place that decides what application a flow is. The single-thread
+engine, the worker threads and the load balancer all call it:
+
+- port 443: read the SNI from the TLS ClientHello and match it against the app list
+- port 80: read the HTTP Host header and label the flow HTTP
+- port 53: read the DNS query name and label the flow by app (DNS if the app is unknown)
+
+A new protocol rule goes into this one class.
