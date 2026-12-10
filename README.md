@@ -190,3 +190,19 @@ engine, the worker threads and the load balancer all call it:
 - port 53: read the DNS query name and label the flow by app (DNS if the app is unknown)
 
 A new protocol rule goes into this one class.
+
+## Command line and reports
+
+```
+java -jar target/packet-analyzer-2.0.0.jar input.pcap output.pcap [options]
+
+  --threads N           multi-thread engine with N workers (default: single thread)
+  --block-ip IP         drop packets from this source IP
+  --block-app NAME      drop every flow of this application
+  --block-domain NAME   drop flows to this domain and its subdomains
+  --report FILE         write a report (.json or .csv)
+```
+
+A JSON report has the settings, the rules applied, the packet stats, the number of flows
+per application, and one entry per flow. A CSV report has one row per flow.
+Flows are sorted, so the same input always gives the same file.

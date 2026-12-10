@@ -46,7 +46,7 @@
                 <configuration>
                     <archive>
                         <manifest>
-                            <mainClass>com.dpi.engine.DPIEngine</mainClass>
+                            <mainClass>com.dpi.cli.DpiCli</mainClass>
                         </manifest>
                     </archive>
                 </configuration>
