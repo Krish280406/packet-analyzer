@@ -100,7 +100,11 @@ public class ReportWriter {
             sb.append(", \"dstPort\": ").append(t.getDstPort());
             sb.append(", \"protocol\": ").append(quote(protocolName(t)));
             sb.append(", \"app\": ").append(quote(appName(c)));
-            // EXTRA-JSON
+            sb.append(", \"sni\": ").append(quote(c.getSni()));
+            sb.append(", \"packetsIn\": ").append(c.getPacketsIn());
+            sb.append(", \"packetsOut\": ").append(c.getPacketsOut());
+            sb.append(", \"bytesIn\": ").append(c.getBytesIn());
+            sb.append(", \"bytesOut\": ").append(c.getBytesOut());
             sb.append("}");
         }
         sb.append(rows.isEmpty() ? "]\n" : "\n  ]\n");
@@ -113,7 +117,11 @@ public class ReportWriter {
     public static String toCsv(Map<FiveTuple, Connection> flows) {
         StringBuilder sb = new StringBuilder();
         sb.append("src_ip,src_port,dst_ip,dst_port,protocol,app");
-        // EXTRA-CSV-HEADER
+        sb.append(",sni");
+        sb.append(",packets_in");
+        sb.append(",packets_out");
+        sb.append(",bytes_in");
+        sb.append(",bytes_out");
         sb.append("\n");
         for (Map.Entry<FiveTuple, Connection> row : sortedRows(flows)) {
             FiveTuple t = row.getKey();
@@ -124,7 +132,11 @@ public class ReportWriter {
             sb.append(t.getDstPort()).append(',');
             sb.append(protocolName(t)).append(',');
             sb.append(csv(appName(c)));
-            // EXTRA-CSV-ROW
+            sb.append(',').append(csv(c.getSni()));
+            sb.append(',').append(c.getPacketsIn());
+            sb.append(',').append(c.getPacketsOut());
+            sb.append(',').append(c.getBytesIn());
+            sb.append(',').append(c.getBytesOut());
             sb.append("\n");
         }
         return sb.toString();
