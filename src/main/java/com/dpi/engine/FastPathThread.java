@@ -3,11 +3,8 @@ package com.dpi.engine;
 import com.dpi.pcap.PcapWriter;
 import com.dpi.pcap.RawPacket;
 import com.dpi.parser.*;
-import com.dpi.extractor.*;
 import com.dpi.types.*;
-import com.dpi.util.IpUtils;
 import java.util.Map;
-import java.util.Optional;
 import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.CountDownLatch;
 
@@ -112,46 +109,10 @@ public class FastPathThread implements Runnable {
     }
 
     private FiveTuple extractFiveTuple(ParsedPacket parsed) {
-        if (!parsed.hasIP) {
-            return null;
-        }
-
-        long srcIp = parseIP(parsed.srcIp);
-        long dstIp = parseIP(parsed.destIp);
-
-        return new FiveTuple(srcIp, dstIp, parsed.srcPort, parsed.destPort, parsed.protocol);
+        return FlowClassifier.extractFiveTuple(parsed);
     }
 
     private void classifyFlow(ParsedPacket parsed, Connection connection) {
-        if (connection.getState() == ConnectionState.CLASSIFIED) {
-            return;
-        }
-
-        if (parsed.destPort == 443 && parsed.payloadLength > 5) {
-            Optional<String> sni = SNIExtractor.extract(parsed.payloadData, 0, parsed.payloadLength);
-            if (sni.isPresent()) {
-                connection.setSni(sni.get());
-                connection.setAppType(AppType.fromSni(sni.get()));
-                connection.setState(ConnectionState.CLASSIFIED);
-            }
-        } else if (parsed.destPort == 80 && parsed.payloadLength > 5) {
-            Optional<String> host = HTTPHostExtractor.extract(parsed.payloadData, 0, parsed.payloadLength);
-            if (host.isPresent()) {
-                connection.setSni(host.get());
-                connection.setAppType(AppType.HTTP);
-                connection.setState(ConnectionState.CLASSIFIED);
-            }
-        } else if (parsed.destPort == 53 && parsed.payloadLength > 5) {
-            Optional<String> domain = DNSExtractor.extractQuery(parsed.payloadData, 0, parsed.payloadLength);
-            if (domain.isPresent()) {
-                connection.setSni(domain.get());
-                connection.setAppType(AppType.fromDnsName(domain.get()));
-                connection.setState(ConnectionState.CLASSIFIED);
-            }
-        }
-    }
-
-    private long parseIP(String ip) {
-        return IpUtils.toLong(ip);
+        FlowClassifier.classify(parsed, connection);
     }
 }
