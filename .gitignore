@@ -10,3 +10,5 @@ output*.pcap
 real*.pcap
 big*.pcap
 bench_out.pcap
+report*.json
+report*.csv
