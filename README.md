@@ -206,3 +206,20 @@ java -jar target/packet-analyzer-2.0.0.jar input.pcap output.pcap [options]
 A JSON report has the settings, the rules applied, the packet stats, the number of flows
 per application, and one entry per flow. A CSV report has one row per flow.
 Flows are sorted, so the same input always gives the same file.
+
+## Rules file
+
+```
+java -jar target/packet-analyzer-2.0.0.jar in.pcap out.pcap --rules rules.txt
+```
+
+One rule per line. Blank lines and anything after # are ignored.
+
+```
+block app YouTube
+block ip 192.168.1.50
+block domain facebook.com
+```
+
+A mistake is reported with the file name and line number, and nothing is processed.
+--rules can be given more than once and mixed with --block-ip, --block-app and --block-domain.
