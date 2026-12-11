@@ -37,6 +37,7 @@ public class DpiCli {
         + "  --block-ip IP         drop every packet sent from this source IP\n"
         + "  --block-app NAME      drop every flow of this application (for example YouTube)\n"
         + "  --block-domain NAME   drop flows to this domain and its subdomains\n"
+        + "  --rules FILE          read rules from a file, one per line: block ip|app|domain VALUE\n"
         + "  --report FILE         write a report of the run (FILE ends in .json or .csv)\n"
         + "  --help                show this text";
 
@@ -62,6 +63,7 @@ public class DpiCli {
         List<String[]> cliRules = new ArrayList<>();
         Integer threads = null;
         String report = null;
+        List<String> ruleFiles = new ArrayList<>();
 
         for (int i = 0; i < args.length; i++) {
             String a = args[i];
@@ -81,6 +83,9 @@ public class DpiCli {
                     break;
                 case "--block-domain":
                     cliRules.add(new String[] {"domain", value(args, ++i, a)});
+                    break;
+                case "--rules":
+                    ruleFiles.add(value(args, ++i, a));
                     break;
                 case "--report":
                     report = value(args, ++i, a);
@@ -126,6 +131,11 @@ public class DpiCli {
         };
         for (String[] r : cliRules) {
             addRule.accept(r[0], r[1]);
+        }
+
+        for (String file : ruleFiles) {
+            int n = RuleFile.apply(file, addRule);
+            out.println("Loaded " + n + " rule(s) from " + file);
         }
 
         if (!job.process.run()) {

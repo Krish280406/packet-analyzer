@@ -1,0 +1,4 @@
+# Example rules file. Use it with:  --rules rules.txt
+block app YouTube
+block ip 192.168.1.50
+block domain facebook.com
